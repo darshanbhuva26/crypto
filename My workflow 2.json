@@ -1,0 +1,257 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "place-order",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -608,
+        -80
+      ],
+      "id": "c5287f66-ecdb-4f20-9761-f51b2c0f015b",
+      "name": "Webhook",
+      "webhookId": "84dddbca-2122-44e9-96fa-c61c94b66460"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "30977f26-601d-4f1c-949e-4b8ff22daeb7",
+              "leftValue": "={{ $json.body.type }}",
+              "rightValue": "LIMIT",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "3a5d1bda-ad57-402a-8f96-4782871a9a41",
+              "leftValue": true,
+              "rightValue": "is equal to",
+              "operator": {
+                "type": "boolean",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -384,
+        -80
+      ],
+      "id": "b09bba36-a4bb-4712-bdb8-b748ecb00132",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"error\": \"❌ VALIDATION ERROR: Price is required for LIMIT orders.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -160,
+        -176
+      ],
+      "id": "e8a433a9-9694-445b-886b-39d7bc6d2f1d",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f63a2608-6063-4872-8b0f-a90b94a06213",
+              "name": "queryString",
+              "value": "=symbol={{ $json.body.symbol }}&side={{ $json.body.side }}&type={{ $json.body.type }}&quantity={{ $json.body.quantity }}{{ $json.body.type === \"LIMIT\" ? \"&price=\" + $json.body.price + \"&timeInForce=GTC\" : \"\" }}&timestamp={{ Date.now() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -160,
+        16
+      ],
+      "id": "a965eb32-0586-4fef-8bc9-5d4a79e292e3",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "action": "hmac",
+        "value": "={{ $json.queryString }}",
+        "dataPropertyName": "signature"
+      },
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        64,
+        16
+      ],
+      "id": "8085dfdc-522f-436a-997e-9d4fa401efb9",
+      "name": "Crypto",
+      "credentials": {
+        "crypto": {
+          "id": "jq8nqvPYqk29kyZs",
+          "name": "Crypto account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://testnet.binancefuture.com/fapi/v1/order?{{ $json.queryString }}&signature={{ $json.signature }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-MBX-APIKEY",
+              "value": "iYN7T6NDnZtxiWHS2ydqEDbKZmNiH29jiC1ZaQCoNikP8Hhj1TQDEOX97Y64uGAR"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        288,
+        16
+      ],
+      "id": "d74d1352-cc94-4fd3-982f-d53cd989595b",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "bhuvapatel.app.n8n.cloud",
+            "user-agent": "python-requests/2.32.5",
+            "content-length": "74",
+            "accept": "*/*",
+            "accept-encoding": "gzip, br",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "103.219.42.44",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "IN",
+            "cf-ray": "9efdc6b919ad3a1e-BOM",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "x-forwarded-for": "103.219.42.44, 172.69.179.37",
+            "x-forwarded-host": "bhuvapatel.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-107-77677d67bb-tnnjq",
+            "x-is-trusted": "yes",
+            "x-real-ip": "103.219.42.44"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "symbol": "BTCUSDT",
+            "side": "BUY",
+            "type": "MARKET",
+            "quantity": "0.01"
+          },
+          "webhookUrl": "https://bhuvapatel.app.n8n.cloud/webhook-test/place-order",
+          "executionMode": "test"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Crypto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crypto": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "fe347476-1ade-40dc-a252-d8c65f3ed252",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "beaacc02dfc64b938ba07bdc311e23b03bb27ce2c3165a91220c85c34c40f7e6"
+  },
+  "id": "755Jo0oRWN29FIHj",
+  "tags": []
+}
